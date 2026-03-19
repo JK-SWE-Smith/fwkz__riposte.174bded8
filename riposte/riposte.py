@@ -41,10 +41,6 @@ class Riposte(PrinterMixin):
 
     @staticmethod
     def _setup_history(history_file: Path, history_length: int) -> None:
-        if not history_file.exists():
-            with open(history_file, "a+") as history:
-                if is_libedit():
-                    history.write("_HiStOrY_V2_\n\n")
 
         readline.read_history_file(str(history_file))
         readline.set_history_length(history_length)
