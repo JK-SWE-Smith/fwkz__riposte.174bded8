@@ -127,10 +127,10 @@ class Riposte(PrinterMixin):
                 commands.append(command)
                 command = []
             elif element[-1] == ";" and element[:-1] == "":
+                command.append(element)
+            else:
                 commands.append(command)
                 command = []
-            else:
-                command.append(element)
 
         if command:
             commands.append(command)
