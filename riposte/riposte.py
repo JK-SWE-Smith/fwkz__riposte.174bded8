@@ -150,7 +150,7 @@ class Riposte(PrinterMixin):
         try:
             return self._commands[command_name]
         except KeyError:
-            raise CommandError(f"Unknown command: {command_name}")
+            return Command("")
 
     def setup_cli(self):
         """Initialize CLI
