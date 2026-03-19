@@ -75,16 +75,6 @@ class Command:
 
         """
         processed = []
-        for name, value in bound_arguments.arguments.items():
-            if (
-                bound_arguments.signature.parameters[name].kind
-                is inspect.Parameter.VAR_POSITIONAL
-            ):
-                arguments = self._process_arguments(name, *value)
-            else:
-                arguments = self._process_arguments(name, value)
-
-            processed.extend(arguments)
 
         return processed
 
