@@ -20,13 +20,21 @@ def encode(value: str) -> Any:
 
 def get_guides(annotation) -> Tuple[Callable]:
     """Based on given annotation get chain of guides."""
-
-    if annotation in (str, AnyStr, Text):
-        return ()
-    elif annotation is bytes:
+    # Handle string annotations (forward references)
+    if isinstance(annotation, str):
+        # Try to evaluate the string as a type name
+        try:
+            annotation = ast.literal_eval(annotation)
+        except Exception:
+            pass
+    
+    # Map annotation types to their corresponding guides
+    if annotation is bytes:
         return (encode,)
-    else:
+    elif annotation in (int, float, bool, list, dict, set, tuple, str):
         return (literal,)
+    else:
+        return ()
 
 
 def extract_guides(func: Callable) -> Dict[str, Tuple[Callable]]:
