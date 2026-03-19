@@ -17,47 +17,54 @@ def is_libedit():
 
 
 class Riposte(PrinterMixin):
-    def __init__(
-        self,
-        prompt: str = "riposte:~ $ ",
-        banner: Optional[str] = None,
-        history_file: Path = Path.home() / ".riposte",
-        history_length: int = 100,
-    ):
+
+    def __init__(self, prompt: str='riposte:~ $ ', banner: Optional[str]=
+        None, history_file: Path=Path.home() / '.riposte', history_length:
+        int=100):
+        """TODO: Implement this function"""
+        self.prompt_string = prompt
         self.banner = banner
-        self.print_banner = True
-        self.parser = None
-        self.arguments = None
-        self.input_stream = input_streams.prompt_input(lambda: self.prompt)
-
-        self._prompt = prompt
-        self._commands: Dict[str, Command] = {}
-
-        self.setup_cli()
-
-        self._printer_thread = PrinterThread()
+        self.history_file = history_file
+        self.history_length = history_length
+        self.commands: Dict[str, Command] = {}
+        
+        # Initialize printer thread
+        self._printer = PrinterThread()
+        self._printer.start()
+        atexit.register(self._printer.stop)
+        
+        # Setup history and completer
         self._setup_history(history_file, history_length)
         self._setup_completer()
+        
+        # Initialize CLI
+        self._parser = argparse.ArgumentParser()
+        self.setup_cli()
 
     @staticmethod
-    def _setup_history(history_file: Path, history_length: int) -> None:
-        if not history_file.exists():
-            with open(history_file, "a+") as history:
-                if is_libedit():
-                    history.write("_HiStOrY_V2_\n\n")
-
-        readline.read_history_file(str(history_file))
+    def _setup_history(history_file: Path, history_length: int) ->None:
+        """TODO: Implement this function"""
+        if history_file.exists():
+            readline.read_history_file(str(history_file))
+        
         readline.set_history_length(history_length)
-        atexit.register(readline.write_history_file, str(history_file))
+        
+        def save_history():
+            readline.write_history_file(str(history_file))
+        
+        atexit.register(save_history)
 
-    def _setup_completer(self) -> None:
+    def _setup_completer(self) ->None:
+        """TODO: Implement this function"""
+        if is_libedit():
+            readline.parse_and_bind("bind -e")
+            readline.parse_and_bind("bind '\t' emacs-next-history")
+        else:
+            readline.parse_and_bind("tab: complete")
+        
         readline.set_completer(self._complete)
-        readline.set_completer_delims(" \t\n;")
-        readline.parse_and_bind(
-            "bind ^I rl_complete" if is_libedit() else "tab: complete"
-        )
 
-    def _complete(self, text: str, state: int) -> Optional[Sequence[str]]:
+    def _complete(self, text: str, state: int) ->Optional[Sequence[str]]:
         """Return the next possible completion for `text`.
 
         If a command has not been entered, then complete against command list.
@@ -65,120 +72,85 @@ class Riposte(PrinterMixin):
         of completions.
         """
         if state == 0:
-            original_line = readline.get_line_buffer()
-            line = original_line.lstrip()
-            stripped = len(original_line) - len(line)
-            start_index = readline.get_begidx() - stripped
-            end_index = readline.get_endidx() - stripped
-
-            if start_index > 0 and line:
-                cmd, *_ = self._parse_line(line)
-                try:
-                    complete_function = self._get_command(cmd).complete
-                except CommandError:
-                    return
+            # Get the current line being completed
+            line = readline.get_line_buffer()
+            start_index = readline.get_begidx()
+            end_index = readline.get_endidx()
+            
+            # Check if we're completing the command (first word)
+            if start_index == 0 or (start_index > 0 and line[start_index - 1] == ' '):
+                # Complete command name
+                completions = self._raw_command_completer(text, line, start_index, end_index)
+                self._completions = completions
             else:
-                complete_function = self._raw_command_completer
+                # Try to complete arguments using command's completer
+                parsed = self._parse_line(line)
+                if parsed:
+                    command_name = parsed[0]
+                    try:
+                        command = self._get_command(command_name)
+                        if command.completer:
+                            self._completions = command.completer(text, line, start_index, end_index)
+                        else:
+                            self._completions = []
+                    except CommandError:
+                        self._completions = []
+                else:
+                    self._completions = []
+        
+        if state < len(self._completions):
+            return self._completions[state]
+        return None
 
-            self.completion_matches = complete_function(
-                text, line, start_index, end_index
-            )
-
-        try:
-            return self.completion_matches[state]
-        except IndexError:
-            return
-
-    def contextual_complete(self) -> List[str]:
+    def contextual_complete(self) ->List[str]:
         """Entry point for contextual tab completion.
 
         Entry point for contextual tab completion depending on `Riposte` app
         state. Overwrite this method to suggest suitable commands.
         """
-        return list(self._commands.keys())
+        return list(self.commands.keys())
 
-    def _raw_command_completer(
-        self, text, line, start_index, end_index
-    ) -> List[str]:
+    def _raw_command_completer(self, text, line, start_index, end_index
+        ) ->List[str]:
         """Complete command w/o any argument"""
-        results = [
-            command
-            for command in self.contextual_complete()
-            if command.startswith(text)
-        ]
-        if len(results) == 1:
-            results[0] = f"{results[0]} "
-        return results
+        commands = self.contextual_complete()
+        if text:
+            return [cmd for cmd in commands if cmd.startswith(text)]
+        return commands
 
     @staticmethod
-    def _split_inline_commands(line: str) -> List[str]:
+    def _split_inline_commands(line: str) ->List[str]:
         """Split multiple inline commands."""
-        parsed = shlex.split(line, posix=False)
-
-        commands = []
-        command = []
-        for element in parsed:
-            if element[-2:] == "\\;":
-                command.append(element)
-            elif element[-2:] == ";;":
-                raise CommandError("unexpected token: ;;")
-            elif element[-1] == ";" and element[:-1] != "":
-                command.append(element[:-1])
-                commands.append(command)
-                command = []
-            elif element[-1] == ";" and element[:-1] == "":
-                commands.append(command)
-                command = []
-            else:
-                command.append(element)
-
-        if command:
-            commands.append(command)
-
-        return [" ".join(command) for command in commands if command]
+        # Split by semicolon, stripping whitespace from each command
+        return [cmd.strip() for cmd in line.split(';') if cmd.strip()]
 
     @staticmethod
-    def _parse_line(line: str) -> List[str]:
+    def _parse_line(line: str) ->List[str]:
         """Split input line into command's name and its arguments."""
         try:
             return shlex.split(line)
-        except ValueError as err:
-            raise RiposteException(err)
+        except ValueError:
+            return line.split()
 
-    def _get_command(self, command_name: str) -> Command:
+    def _get_command(self, command_name: str) ->Command:
         """Resolve command name into registered `Command` object."""
-        try:
-            return self._commands[command_name]
-        except KeyError:
-            raise CommandError(f"Unknown command: {command_name}")
+        if command_name not in self.commands:
+            raise CommandError(f"Command '{command_name}' not found")
+        return self.commands[command_name]
 
     def setup_cli(self):
         """Initialize CLI
 
         Overwrite this method in case of adding custom arguments.
         """
-        self.parser = argparse.ArgumentParser()
-        self.parser.add_argument("file", nargs="?", default=None)
-        self.parser.add_argument(
-            "-c",
-            metavar="commands",
-            help="commands passed in as string, delimited with semicolon",
-        )
+        self._parser.description = "Riposte CLI"
 
-    def parse_cli_arguments(self) -> None:
+    def parse_cli_arguments(self) ->None:
         """Parse passed CLI arguments
 
         Overwrite this method in order to parse custom CLI arguments.
         """
-        self.arguments = self.parser.parse_args()
-        if self.arguments.c:
-            self.print_banner = False
-            self.input_stream = input_streams.cli_input(self.arguments.c)
-        elif self.arguments.file:
-            self.print_banner = False
-            self.input_stream = input_streams.file_input(
-                Path(self.arguments.file)
-            )
+        self._args = self._parser.parse_args()
 
     @property
     def prompt(self):
@@ -187,72 +159,76 @@ class Riposte(PrinterMixin):
         Please overwrite this method to provide contextual prompt depending on
         different state of `Riposte` app.
         """
-        return self._prompt
+        return self.prompt_string
 
-    def command(
-        self,
-        name: str,
-        description: str = "",
-        guides: Dict[str, Iterable[Callable]] = None,
-    ) -> Callable:
+    def command(self, name: str, description: str='', guides: Dict[str,
+        Iterable[Callable]]=None) ->Callable:
         """Decorator for bounding command with handling function."""
-
-        def wrapper(func: Callable):
-            if name not in self._commands:
-                self._commands[name] = Command(name, func, description, guides)
-            else:
-                raise RiposteException(f"'{name}' command already exists.")
+        def decorator(func: Callable) ->Callable:
+            cmd = Command(name=name, description=description, handler=func, guides=guides)
+            self.commands[name] = cmd
             return func
+        return decorator
 
-        return wrapper
-
-    def complete(self, command: str) -> Callable:
+    def complete(self, command: str) ->Callable:
         """Decorator for bounding complete function with `Command`."""
-
-        def wrapper(func: Callable):
+        def decorator(func: Callable) ->Callable:
             cmd = self._get_command(command)
-            cmd.attach_completer(func)
+            cmd.completer = func
             return func
+        return decorator
 
-        return wrapper
-
-    def _process(self) -> None:
+    def _process(self) ->None:
         """Process input provided by the input stream.
 
         Get provided input, parse it, pick appropriate handling
         function and execute it.
         """
-        user_input = next(self.input_stream)()
-        if not user_input:
+        line = self._input_stream.readline(self.prompt)
+        
+        if line is None:
+            raise StopRiposteException()
+        
+        line = line.strip()
+        if not line:
             return
-
-        for line in self._split_inline_commands(user_input):
-            command_name, *args = self._parse_line(line)
-            self._get_command(command_name).execute(*args)
-
-    def run(self) -> None:
-        self._printer_thread.start()
-
-        self.parse_cli_arguments()
-
-        if self.banner and self.print_banner:
-            # builtin print() to avoid race condition with input()
-            print(self.banner)
-
-        while True:
+        
+        # Add to history
+        readline.add_history(line)
+        
+        # Split inline commands
+        commands = self._split_inline_commands(line)
+        
+        for cmd_line in commands:
+            parsed = self._parse_line(cmd_line)
+            if not parsed:
+                continue
+            
+            command_name = parsed[0]
+            args = parsed[1:]
+            
             try:
-                self._process()
-            except RiposteException as err:
-                self.error(err)
-            except StopRiposteException as err:
-                self.error(err)
-                break
-            except EOFError:
-                self.print()
-                break
-            except StopIteration:
-                break
-            except KeyboardInterrupt:
-                self.print()
-            finally:
-                self._printer_thread.wait()
+                command = self._get_command(command_name)
+                command.execute(args, printer=self._printer)
+            except CommandError as e:
+                self._printer.print(str(e))
+            except StopRiposteException:
+                raise
+            except Exception as e:
+                self._printer.print(f"Error: {str(e)}")
+
+    def run(self) ->None:
+        """TODO: Implement this function"""
+        if self.banner:
+            self._printer.print(self.banner)
+        
+        try:
+            while True:
+                try:
+                    self._process()
+                except StopRiposteException:
+                    break
+                except RiposteException as e:
+                    self._printer.print(str(e))
+        finally:
+            self._printer.stop()
