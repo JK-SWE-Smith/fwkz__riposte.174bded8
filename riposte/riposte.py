@@ -189,22 +189,15 @@ class Riposte(PrinterMixin):
         """
         return self._prompt
 
-    def command(
-        self,
-        name: str,
-        description: str = "",
-        guides: Dict[str, Iterable[Callable]] = None,
-    ) -> Callable:
+    def command(self, name: str, description: str='', guides: Dict[str,
+        Iterable[Callable]]=None) -> Callable:
         """Decorator for bounding command with handling function."""
-
-        def wrapper(func: Callable):
-            if name not in self._commands:
-                self._commands[name] = Command(name, func, description, guides)
-            else:
-                raise RiposteException(f"'{name}' command already exists.")
+        def decorator(func: Callable) -> Callable:
+            cmd = Command(name, description, guides)
+            self._commands[name] = cmd
+            cmd.attach_handler(func)
             return func
-
-        return wrapper
+        return decorator
 
     def complete(self, command: str) -> Callable:
         """Decorator for bounding complete function with `Command`."""
