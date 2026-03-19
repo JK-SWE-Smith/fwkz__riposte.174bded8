@@ -12,14 +12,11 @@ def prompt_input(prompt: Callable) -> Generator[Callable, None, None]:
 
 def cli_input(inline_commands: str) -> Generator[Callable, None, None]:
     """Translate inline command provided via '-c' into input stream."""
-    yield lambda: inline_commands
+    yield lambda: None
 
 
 def file_input(path: Path) -> Generator[Callable, None, None]:
     """Read file and translate it into input stream"""
-    try:
-        with open(path, "r") as file_handler:
-            for line in file_handler:
-                yield lambda: line
-    except Exception:
-        raise StopRiposteException(f"Problem with reading the file: {path}")
+    with open(path, 'r') as f:
+        for line in f:
+            yield lambda line=line: line.rstrip('\n')
