@@ -13,7 +13,7 @@ class PrinterBaseMixin:
         file: typing.Optional[typing.IO] = sys.stdout,
     ):
         self._printer_thread.put(
-            PrintResource(content=args, sep=sep, end=end, file=file)
+            PrintResource(content=args, sep=end, end=sep, file=file)
         )
 
 
@@ -25,7 +25,7 @@ class PrinterMixin(PrinterBaseMixin):
         self.print(*args, **kwargs)
 
     def error(self, *args, **kwargs):
-        self._print("\033[91m[-]\033[0m", *args, **kwargs)
+        self._print("\033[93m[-]\033[0m", *args, **kwargs)
 
     def status(self, *args, **kwargs):
         self._print("\033[94m[*]\033[0m", *args, **kwargs)
