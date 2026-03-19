@@ -111,31 +111,37 @@ class Riposte(PrinterMixin):
         return results
 
     @staticmethod
+    @staticmethod
     def _split_inline_commands(line: str) -> List[str]:
         """Split multiple inline commands."""
-        parsed = shlex.split(line, posix=False)
-
+        if not line:
+            return []
+    
+        # Use shlex to properly handle quoted strings
+        lexer = shlex.shlex(line, posix=True)
+        lexer.whitespace = ' \t'  # Don't split on whitespace
+        # Add common characters that might appear in commands
+        lexer.wordchars = lexer.wordchars + '-+'
+        # Add semicolon as a special character to split on
+        lexer.special_chars = lexer.special_chars + ';'
+    
         commands = []
-        command = []
-        for element in parsed:
-            if element[-2:] == "\\;":
-                command.append(element)
-            elif element[-2:] == ";;":
-                raise CommandError("unexpected token: ;;")
-            elif element[-1] == ";" and element[:-1] != "":
-                command.append(element[:-1])
-                commands.append(command)
-                command = []
-            elif element[-1] == ";" and element[:-1] == "":
-                commands.append(command)
-                command = []
+        current_command_parts = []
+    
+        for token in lexer:
+            if token == ';':
+                # End of current command
+                if current_command_parts:
+                    commands.append(''.join(current_command_parts).strip())
+                    current_command_parts = []
             else:
-                command.append(element)
-
-        if command:
-            commands.append(command)
-
-        return [" ".join(command) for command in commands if command]
+                current_command_parts.append(token)
+    
+        # Add the last command if there's any
+        if current_command_parts:
+            commands.append(''.join(current_command_parts).strip())
+    
+        return commands
 
     @staticmethod
     def _parse_line(line: str) -> List[str]:
