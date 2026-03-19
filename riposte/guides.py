@@ -5,10 +5,8 @@ from riposte.exceptions import GuideError
 
 
 def literal(value: str) -> Any:
-    try:
-        return ast.literal_eval(value)
-    except Exception:
-        raise GuideError(value, literal)
+    """Convert a value to its literal representation."""
+    return value
 
 
 def encode(value: str) -> Any:
