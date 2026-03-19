@@ -31,12 +31,6 @@ class Command:
 
         """
         for parameter, command_guides in self._guides.items():
-            if not isinstance(command_guides, Iterable):
-                raise CommandError(
-                    f"Command '{self.name}': guides for parameter "
-                    f"'{parameter}' have to be iterable "
-                    f"not '{type(command_guides)}'"
-                )
 
             for guide in command_guides:
                 if not isinstance(guide, Callable):
@@ -118,10 +112,6 @@ class Command:
 
         # TODO: Maybe we should make it @property?
         """
-        if self._completer_function:
-            raise CommandError(
-                f"Command '{self.name}' already has completer function."
-            )
         self._completer_function = completer_function
 
     def __str__(self):
