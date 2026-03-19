@@ -105,14 +105,6 @@ class Command:
         """
         return self._func(*self._apply_guides(self._bind_arguments(*args)))
 
-    def complete(self, *args, **kwargs) -> Sequence:
-        """Execute completer function bound to this command."""
-
-        if not self._completer_function:
-            return ()
-
-        return self._completer_function(*args, **kwargs)
-
     def attach_completer(self, completer_function: Callable) -> None:
         """Attach complater function.
 
