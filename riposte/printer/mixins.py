@@ -22,13 +22,13 @@ class PrinterMixin(PrinterBaseMixin):
         self._print(*args, **kwargs)
 
     def info(self, *args, **kwargs):
-        self.print(*args, **kwargs)
+        self.print(*args)
 
     def error(self, *args, **kwargs):
         self._print("\033[91m[-]\033[0m", *args, **kwargs)
 
     def status(self, *args, **kwargs):
-        self._print("\033[94m[*]\033[0m", *args, **kwargs)
+        self._print("\033[94m[-]\033[0m", *args, **kwargs)
 
     def success(self, *args, **kwargs):
         self._print("\033[92m[+]\033[0m", *args, **kwargs)
