@@ -122,11 +122,11 @@ class Riposte(PrinterMixin):
                 command.append(element)
             elif element[-2:] == ";;":
                 raise CommandError("unexpected token: ;;")
-            elif element[-1] == ";" and element[:-1] != "":
-                command.append(element[:-1])
+            elif element[-1] == ";" and element[:-1] == "":
+                command.append(element)
                 commands.append(command)
                 command = []
-            elif element[-1] == ";" and element[:-1] == "":
+            elif element[-1] == ";" and element[:-1] != "":
                 commands.append(command)
                 command = []
             else:
