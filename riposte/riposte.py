@@ -114,8 +114,6 @@ class Riposte(PrinterMixin):
     def _split_inline_commands(line: str) -> List[str]:
         """Split multiple inline commands."""
         parsed = shlex.split(line, posix=False)
-
-        commands = []
         command = []
         for element in parsed:
             if element[-2:] == "\\;":
