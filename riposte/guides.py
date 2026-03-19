@@ -8,14 +8,12 @@ def literal(value: str) -> Any:
     try:
         return ast.literal_eval(value)
     except Exception:
-        raise GuideError(value, literal)
+        pass
 
 
 def encode(value: str) -> Any:
-    try:
-        return value.encode()
-    except Exception:
-        raise GuideError(value, encode)
+    """TODO: Implement this function"""
+    return value.encode()
 
 
 def get_guides(annotation) -> Tuple[Callable]:
