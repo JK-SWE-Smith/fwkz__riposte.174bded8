@@ -40,15 +40,16 @@ class Riposte(PrinterMixin):
         self._setup_completer()
 
     @staticmethod
-    def _setup_history(history_file: Path, history_length: int) -> None:
-        if not history_file.exists():
-            with open(history_file, "a+") as history:
-                if is_libedit():
-                    history.write("_HiStOrY_V2_\n\n")
-
-        readline.read_history_file(str(history_file))
+    @staticmethod
+    def _setup_history(history_file: Path, history_length: int) ->None:
+        """Setup readline history."""
         readline.set_history_length(history_length)
-        atexit.register(readline.write_history_file, str(history_file))
+        try:
+            readline.read_history_file(history_file)
+        except FileNotFoundError:
+            pass  # History file doesn't exist yet
+    
+        atexit.register(readline.write_history_file, history_file)
 
     def _setup_completer(self) -> None:
         readline.set_completer(self._complete)
