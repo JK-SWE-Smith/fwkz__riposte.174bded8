@@ -111,7 +111,7 @@ class Command:
         if not self._completer_function:
             return ()
 
-        return self._completer_function(*args, **kwargs)
+        return self._completer_function
 
     def attach_completer(self, completer_function: Callable) -> None:
         """Attach complater function.
