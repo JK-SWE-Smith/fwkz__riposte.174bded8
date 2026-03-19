@@ -17,26 +17,39 @@ def is_libedit():
 
 
 class Riposte(PrinterMixin):
-    def __init__(
-        self,
-        prompt: str = "riposte:~ $ ",
-        banner: Optional[str] = None,
-        history_file: Path = Path.home() / ".riposte",
-        history_length: int = 100,
-    ):
+    def __init__(self, prompt: str='riposte:~ $ ', banner: Optional[str]=None,
+        history_file: Path=Path.home() / '.riposte', history_length: int=100):
+        """TODO: Implement this function"""
+        # Store prompt and banner
+        self._prompt = prompt
         self.banner = banner
         self.print_banner = True
-        self.parser = None
-        self.arguments = None
-        self.input_stream = input_streams.prompt_input(lambda: self.prompt)
-
-        self._prompt = prompt
-        self._commands: Dict[str, Command] = {}
-
+    
+        # Initialize commands dictionary
+        self._commands = {}
+    
+        # Initialize completion matches
+        self.completion_matches = []
+    
+        # Initialize input stream (default to stdin for interactive mode)
+        self.input_stream = input_streams.stdin_input()
+    
+        # Call parent class __init__ to initialize printer-related attributes
+        super().__init__()
+    
+        # Initialize printer thread
+        self._printer_thread = PrinterThread(self._output_queue)
+    
+        # Setup CLI parser
         self.setup_cli()
-
-        self._printer_thread = PrinterThread()
+    
+        # Initialize arguments
+        self.arguments = None
+    
+        # Setup history
         self._setup_history(history_file, history_length)
+    
+        # Setup completer
         self._setup_completer()
 
     @staticmethod
