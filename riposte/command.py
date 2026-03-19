@@ -91,7 +91,7 @@ class Command:
     def _bind_arguments(self, *args) -> inspect.BoundArguments:
         """Check whether given `args` match `_func` signature."""
         try:
-            return inspect.signature(self._func).bind(*args)
+            return inspect.signature(self._func).bind_partial(*args)
         except TypeError as e:
             raise CommandError(e)
 
