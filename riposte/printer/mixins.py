@@ -5,16 +5,16 @@ from riposte.printer.thread import PrintResource
 
 
 class PrinterBaseMixin:
-    def _print(
-        self,
-        *args,
-        sep: typing.Optional[str] = " ",
-        end: typing.Optional[str] = "\n",
-        file: typing.Optional[typing.IO] = sys.stdout,
-    ):
-        self._printer_thread.put(
-            PrintResource(content=args, sep=sep, end=end, file=file)
-        )
+
+    def _print(self, *args, sep: typing.Optional[str]=' ', end: typing.
+        Optional[str]='\n', file: typing.Optional[typing.IO]=sys.stdout):
+        """TODO: Implement this function"""
+        if file is None:
+            file = sys.stdout
+        
+        # Convert all args to strings and join them with the separator
+        output = sep.join(str(arg) for arg in args)
+        file.write(output + end)
 
 
 class PrinterMixin(PrinterBaseMixin):
