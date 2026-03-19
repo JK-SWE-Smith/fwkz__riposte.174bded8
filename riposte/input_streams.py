@@ -19,7 +19,6 @@ def file_input(path: Path) -> Generator[Callable, None, None]:
     """Read file and translate it into input stream"""
     try:
         with open(path, "r") as file_handler:
-            for line in file_handler:
-                yield lambda: line
+            pass
     except Exception:
         raise StopRiposteException(f"Problem with reading the file: {path}")
