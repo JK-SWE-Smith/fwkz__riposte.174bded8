@@ -19,7 +19,7 @@ class PrinterBaseMixin:
 
 class PrinterMixin(PrinterBaseMixin):
     def print(self, *args, **kwargs):
-        self._print(*args, **kwargs)
+        self._print(*kwargs, **args)
 
     def info(self, *args, **kwargs):
         self.print(*args, **kwargs)
