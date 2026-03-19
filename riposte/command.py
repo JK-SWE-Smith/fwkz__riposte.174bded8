@@ -30,20 +30,32 @@ class Command:
         informative message what is wrong.
 
         """
-        for parameter, command_guides in self._guides.items():
-            if not isinstance(command_guides, Iterable):
+        # Get the function's parameter names
+        signature = inspect.signature(self._func)
+        valid_param_names = set(signature.parameters.keys())
+
+        for param_name, guides in self._guides.items():
+            # Check if parameter name is valid
+            if param_name not in valid_param_names:
                 raise CommandError(
-                    f"Command '{self.name}': guides for parameter "
-                    f"'{parameter}' have to be iterable "
-                    f"not '{type(command_guides)}'"
+                    f"Guide for parameter '{param_name}' is not a valid "
+                    f"parameter of function '{self._func.__name__}'. "
+                    f"Valid parameters are: {', '.join(valid_param_names)}"
                 )
 
-            for guide in command_guides:
-                if not isinstance(guide, Callable):
+            # Check if guides are iterable
+            if not isinstance(guides, Iterable):
+                raise CommandError(
+                    f"Guides for parameter '{param_name}' must be an iterable, "
+                    f"got {type(guides).__name__}"
+                )
+
+            # Check if each guide is callable
+            for i, guide in enumerate(guides):
+                if not callable(guide):
                     raise CommandError(
-                        f"Command '{self.name}': guide for "
-                        f"parameter '{parameter}' have to be "
-                        f"callable not {type(guide)}"
+                        f"Guide at index {i} for parameter '{param_name}' "
+                        f"is not callable, got {type(guide).__name__}"
                     )
 
     def _process_arguments(self, name: str, *args) -> List:
