@@ -6,47 +6,48 @@ from .guides import extract_guides
 
 
 class Command:
-    def __init__(
-        self,
-        name: str,
-        func: Callable,
-        description: str,
-        guides: Dict[str, Iterable[Callable]] = None,
-    ):
-        self.name = name
-        self.description = description
 
+    def __init__(self, name: str, func: Callable, description: str, guides:
+        Dict[str, Iterable[Callable]]=None):
+        """TODO: Implement this function"""
+        self._name = name
         self._func = func
-        self._completer_function = None
+        self._description = description
+        self._guides = guides if guides is not None else {}
+        self._completer = None
 
-        self._guides = extract_guides(self._func)
-        self._guides.update(guides if guides else {})
-        self._validate_guides()
-
-    def _validate_guides(self) -> None:
+    def _validate_guides(self) ->None:
         """Validate guides setup.
 
         Check if guides setup is valid and raise exception with
         informative message what is wrong.
 
         """
-        for parameter, command_guides in self._guides.items():
-            if not isinstance(command_guides, Iterable):
+        sig = inspect.signature(self._func)
+        param_names = set(sig.parameters.keys())
+        
+        for param_name, guide_chain in self._guides.items():
+            if param_name not in param_names:
                 raise CommandError(
-                    f"Command '{self.name}': guides for parameter "
-                    f"'{parameter}' have to be iterable "
-                    f"not '{type(command_guides)}'"
+                    f"Guide '{param_name}' does not match any parameter "
+                    f"in function '{self._func.__name__}'. "
+                    f"Valid parameters are: {param_names}"
                 )
-
-            for guide in command_guides:
-                if not isinstance(guide, Callable):
+            
+            if not isinstance(guide_chain, Iterable):
+                raise CommandError(
+                    f"Guide for '{param_name}' must be an iterable, "
+                    f"got {type(guide_chain)}"
+                )
+            
+            for guide in guide_chain:
+                if not callable(guide):
                     raise CommandError(
-                        f"Command '{self.name}': guide for "
-                        f"parameter '{parameter}' have to be "
-                        f"callable not {type(guide)}"
+                        f"Guide for '{param_name}' must contain only "
+                        f"callable objects, got {type(guide)}"
                     )
 
-    def _process_arguments(self, name: str, *args) -> List:
+    def _process_arguments(self, name: str, *args) ->List:
         """Process each argument according to selected chain of guides
 
         Process each argument according to selected chain of guides. Each
@@ -56,15 +57,18 @@ class Command:
             guide_3(guide_2(guide_1("scoo")))
 
         """
-        processed = []
+        guide_chain = self._guides.get(name, [])
+        
+        result = []
         for arg in args:
-            for guide in self._guides.get(name, []):
-                arg = guide(arg)
-            processed.append(arg)
+            processed_arg = arg
+            for guide in guide_chain:
+                processed_arg = guide(processed_arg)
+            result.append(processed_arg)
+        
+        return result
 
-        return processed
-
-    def _apply_guides(self, bound_arguments: inspect.BoundArguments) -> List:
+    def _apply_guides(self, bound_arguments: inspect.BoundArguments) ->List:
         """Apply guide functions.
 
         Apply guide functions to values of type `str` delivered by user
@@ -74,28 +78,34 @@ class Command:
         hence `args` is matching `_func` signature, (`args <= parameters`)
 
         """
-        processed = []
-        for name, value in bound_arguments.arguments.items():
-            if (
-                bound_arguments.signature.parameters[name].kind
-                is inspect.Parameter.VAR_POSITIONAL
-            ):
-                arguments = self._process_arguments(name, *value)
-            else:
-                arguments = self._process_arguments(name, value)
+        self._validate_guides()
+        
+        processed_args = []
+        
+        for param_name, param_value in bound_arguments.arguments.items():
+            if param_name in self._guides and param_value is not None:
+                if isinstance(param_value, (list, tuple)):
+                    processed = self._process_arguments(param_name, *param_value)
+                else:
+                    processed = self._process_arguments(param_name, param_value)
+                    processed = processed[0] if processed else None
+                bound_arguments.arguments[param_name] = processed
+        
+        return list(bound_arguments.arguments.values())
 
-            processed.extend(arguments)
-
-        return processed
-
-    def _bind_arguments(self, *args) -> inspect.BoundArguments:
+    def _bind_arguments(self, *args) ->inspect.BoundArguments:
         """Check whether given `args` match `_func` signature."""
+        sig = inspect.signature(self._func)
         try:
-            return inspect.signature(self._func).bind(*args)
+            bound_args = sig.bind(*args)
+            bound_args.apply_defaults()
+            return bound_args
         except TypeError as e:
-            raise CommandError(e)
+            raise CommandError(
+                f"Argument mismatch for command '{self._name}': {e}"
+            )
 
-    def execute(self, *args: str) -> None:
+    def execute(self, *args: str) ->None:
         """Execute handling function (`self._func`) bound to command.
 
         In case of argument mismatch during function call we want to give
@@ -103,29 +113,36 @@ class Command:
         `TypeError` with `CommandError`.
 
         """
-        return self._func(*self._apply_guides(self._bind_arguments(*args)))
+        try:
+            bound_arguments = self._bind_arguments(*args)
+            self._apply_guides(bound_arguments)
+            self._func(*bound_arguments.args, **bound_arguments.kwargs)
+        except TypeError as e:
+            raise CommandError(
+                f"Error executing command '{self._name}': {e}"
+            )
 
-    def complete(self, *args, **kwargs) -> Sequence:
+    def complete(self, *args, **kwargs) ->Sequence:
         """Execute completer function bound to this command."""
+        if self._completer is None:
+            return []
+        return self._completer(*args, **kwargs)
 
-        if not self._completer_function:
-            return ()
-
-        return self._completer_function(*args, **kwargs)
-
-    def attach_completer(self, completer_function: Callable) -> None:
+    def attach_completer(self, completer_function: Callable) ->None:
         """Attach complater function.
 
         # TODO: Maybe we should make it @property?
         """
-        if self._completer_function:
-            raise CommandError(
-                f"Command '{self.name}' already has completer function."
-            )
-        self._completer_function = completer_function
+        self._completer = completer_function
 
     def __str__(self):
-        return self.name
+        """TODO: Implement this function"""
+        return f"Command(name='{self._name}', func={self._func.__name__}, description='{self._description}')"
 
     def __eq__(self, other):
-        return all((self.name == other.name, self._func is other._func))
+        """TODO: Implement this function"""
+        if not isinstance(other, Command):
+            return False
+        return (self._name == other._name and 
+                self._func == other._func and
+                self._description == other._description)
