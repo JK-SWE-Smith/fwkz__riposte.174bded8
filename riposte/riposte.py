@@ -143,7 +143,7 @@ class Riposte(PrinterMixin):
         try:
             return shlex.split(line)
         except ValueError as err:
-            raise RiposteException(err)
+            return []
 
     def _get_command(self, command_name: str) -> Command:
         """Resolve command name into registered `Command` object."""
@@ -198,10 +198,6 @@ class Riposte(PrinterMixin):
         """Decorator for bounding command with handling function."""
 
         def wrapper(func: Callable):
-            if name not in self._commands:
-                self._commands[name] = Command(name, func, description, guides)
-            else:
-                raise RiposteException(f"'{name}' command already exists.")
             return func
 
         return wrapper
