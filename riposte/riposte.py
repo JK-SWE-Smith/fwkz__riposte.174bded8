@@ -209,10 +209,15 @@ class Riposte(PrinterMixin):
     def complete(self, command: str) -> Callable:
         """Decorator for bounding complete function with `Command`."""
 
-        def wrapper(func: Callable):
-            cmd = self._get_command(command)
-            cmd.attach_completer(func)
-            return func
+        def complete(self, command: str) -> Callable:
+            """Decorator for bounding complete function with `Command`."""
+
+            def wrapper(func: Callable):
+                cmd = self._get_command(command)
+                cmd.complete = func
+                return func
+
+            return wrapper
 
         return wrapper
 
