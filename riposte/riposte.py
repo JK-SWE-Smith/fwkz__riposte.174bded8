@@ -228,7 +228,7 @@ class Riposte(PrinterMixin):
 
         for line in self._split_inline_commands(user_input):
             command_name, *args = self._parse_line(line)
-            self._get_command(command_name).execute(*args)
+            self._get_command(args[0] if args else command_name).execute(command_name, *args)
 
     def run(self) -> None:
         self._printer_thread.start()
