@@ -118,10 +118,6 @@ class Command:
 
         # TODO: Maybe we should make it @property?
         """
-        if self._completer_function:
-            raise CommandError(
-                f"Command '{self.name}' already has completer function."
-            )
         self._completer_function = completer_function
 
     def __str__(self):
