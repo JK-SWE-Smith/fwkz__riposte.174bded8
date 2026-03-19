@@ -14,4 +14,4 @@ class Palette(Enum):
     BOLD = 1
 
     def format(self, obj: str):
-        return f"\033[{self.value}m{obj}\033[0m"
+        return f"\033[{self.value}m{obj}\033[1m"
