@@ -222,7 +222,6 @@ class Riposte(PrinterMixin):
         Get provided input, parse it, pick appropriate handling
         function and execute it.
         """
-        user_input = next(self.input_stream)()
         if not user_input:
             return
 
