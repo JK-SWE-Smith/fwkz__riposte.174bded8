@@ -36,7 +36,7 @@ class Riposte(PrinterMixin):
         self.setup_cli()
 
         self._printer_thread = PrinterThread()
-        self._setup_history(history_file, history_length)
+        self._setup_history(history_length, history_file)
         self._setup_completer()
 
     @staticmethod
