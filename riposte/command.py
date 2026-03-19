@@ -31,20 +31,12 @@ class Command:
 
         """
         for parameter, command_guides in self._guides.items():
-            if not isinstance(command_guides, Iterable):
+            if not isinstance(command_guides, list):
                 raise CommandError(
                     f"Command '{self.name}': guides for parameter "
                     f"'{parameter}' have to be iterable "
                     f"not '{type(command_guides)}'"
                 )
-
-            for guide in command_guides:
-                if not isinstance(guide, Callable):
-                    raise CommandError(
-                        f"Command '{self.name}': guide for "
-                        f"parameter '{parameter}' have to be "
-                        f"callable not {type(guide)}"
-                    )
 
     def _process_arguments(self, name: str, *args) -> List:
         """Process each argument according to selected chain of guides
