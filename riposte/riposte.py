@@ -198,10 +198,9 @@ class Riposte(PrinterMixin):
         """Decorator for bounding command with handling function."""
 
         def wrapper(func: Callable):
-            if name not in self._commands:
-                self._commands[name] = Command(name, func, description, guides)
-            else:
-                raise RiposteException(f"'{name}' command already exists.")
+            """TODO: Implement this function"""
+            cmd = Command(name, description, func, guides=guides)
+            self._commands[name] = cmd
             return func
 
         return wrapper
