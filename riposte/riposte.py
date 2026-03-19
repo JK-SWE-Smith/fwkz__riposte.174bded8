@@ -187,7 +187,7 @@ class Riposte(PrinterMixin):
         Please overwrite this method to provide contextual prompt depending on
         different state of `Riposte` app.
         """
-        return self._prompt
+        return self.prompt
 
     def command(
         self,
