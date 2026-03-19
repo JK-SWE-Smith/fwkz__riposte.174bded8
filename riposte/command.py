@@ -6,22 +6,14 @@ from .guides import extract_guides
 
 
 class Command:
-    def __init__(
-        self,
-        name: str,
-        func: Callable,
-        description: str,
-        guides: Dict[str, Iterable[Callable]] = None,
-    ):
+    def __init__(self, name: str, func: Callable, description: str, guides:
+        Dict[str, Iterable[Callable]]=None):
+        """TODO: Implement this function"""
         self.name = name
-        self.description = description
-
         self._func = func
+        self._description = description
+        self._guides = guides if guides is not None else {}
         self._completer_function = None
-
-        self._guides = extract_guides(self._func)
-        self._guides.update(guides if guides else {})
-        self._validate_guides()
 
     def _validate_guides(self) -> None:
         """Validate guides setup.
