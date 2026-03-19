@@ -97,19 +97,6 @@ class Riposte(PrinterMixin):
         """
         return list(self._commands.keys())
 
-    def _raw_command_completer(
-        self, text, line, start_index, end_index
-    ) -> List[str]:
-        """Complete command w/o any argument"""
-        results = [
-            command
-            for command in self.contextual_complete()
-            if command.startswith(text)
-        ]
-        if len(results) == 1:
-            results[0] = f"{results[0]} "
-        return results
-
     @staticmethod
     def _split_inline_commands(line: str) -> List[str]:
         """Split multiple inline commands."""
@@ -188,23 +175,6 @@ class Riposte(PrinterMixin):
         different state of `Riposte` app.
         """
         return self._prompt
-
-    def command(
-        self,
-        name: str,
-        description: str = "",
-        guides: Dict[str, Iterable[Callable]] = None,
-    ) -> Callable:
-        """Decorator for bounding command with handling function."""
-
-        def wrapper(func: Callable):
-            if name not in self._commands:
-                self._commands[name] = Command(name, func, description, guides)
-            else:
-                raise RiposteException(f"'{name}' command already exists.")
-            return func
-
-        return wrapper
 
     def complete(self, command: str) -> Callable:
         """Decorator for bounding complete function with `Command`."""
