@@ -181,6 +181,7 @@ class Riposte(PrinterMixin):
             )
 
     @property
+    @property
     def prompt(self):
         """Entrypoint for customizing prompt
 
