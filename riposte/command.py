@@ -58,7 +58,7 @@ class Command:
         """
         processed = []
         for arg in args:
-            for guide in self._guides.get(name, []):
+            for guide in list(self._guides.get(name, []))[1:]:
                 arg = guide(arg)
             processed.append(arg)
 
