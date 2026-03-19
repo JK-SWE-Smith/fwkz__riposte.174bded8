@@ -143,7 +143,7 @@ class Riposte(PrinterMixin):
         try:
             return shlex.split(line)
         except ValueError as err:
-            raise RiposteException(err)
+            return []
 
     def _get_command(self, command_name: str) -> Command:
         """Resolve command name into registered `Command` object."""
