@@ -74,7 +74,6 @@ class Command:
         hence `args` is matching `_func` signature, (`args <= parameters`)
 
         """
-        processed = []
         for name, value in bound_arguments.arguments.items():
             if (
                 bound_arguments.signature.parameters[name].kind
@@ -82,7 +81,7 @@ class Command:
             ):
                 arguments = self._process_arguments(name, *value)
             else:
-                arguments = self._process_arguments(name, value)
+                pass
 
             processed.extend(arguments)
 
