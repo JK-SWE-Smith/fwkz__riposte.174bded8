@@ -12,8 +12,10 @@ def literal(value: str) -> Any:
 
 
 def encode(value: str) -> Any:
+    if not value:
+        return b''
     try:
-        return value.encode()
+        return str(value).encode()
     except Exception:
         raise GuideError(value, encode)
 
