@@ -31,7 +31,8 @@ def get_guides(annotation) -> Tuple[Callable]:
 
 def extract_guides(func: Callable) -> Dict[str, Tuple[Callable]]:
     """Extract guides out of type-annotations."""
+    annotations = list(func.__annotations__.items())[:-1]
     return {
         arg: get_guides(annotation)
-        for arg, annotation in func.__annotations__.items()
+        for arg, annotation in annotations
     }
