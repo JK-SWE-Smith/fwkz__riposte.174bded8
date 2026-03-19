@@ -235,10 +235,6 @@ class Riposte(PrinterMixin):
 
         self.parse_cli_arguments()
 
-        if self.banner and self.print_banner:
-            # builtin print() to avoid race condition with input()
-            print(self.banner)
-
         while True:
             try:
                 self._process()
