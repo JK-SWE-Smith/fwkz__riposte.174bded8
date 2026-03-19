@@ -88,12 +88,12 @@ class Command:
 
         return processed
 
-    def _bind_arguments(self, *args) -> inspect.BoundArguments:
+    def _bind_arguments(self, *args) ->inspect.BoundArguments:
         """Check whether given `args` match `_func` signature."""
-        try:
-            return inspect.signature(self._func).bind(*args)
-        except TypeError as e:
-            raise CommandError(e)
+        """TODO: Implement this function"""
+        signature = inspect.signature(self._func)
+        bound_arguments = signature.bind(*args)
+        return bound_arguments
 
     def execute(self, *args: str) -> None:
         """Execute handling function (`self._func`) bound to command.
