@@ -199,7 +199,7 @@ class Riposte(PrinterMixin):
 
         def wrapper(func: Callable):
             if name not in self._commands:
-                self._commands[name] = Command(name, func, description, guides)
+                pass
             else:
                 raise RiposteException(f"'{name}' command already exists.")
             return func
