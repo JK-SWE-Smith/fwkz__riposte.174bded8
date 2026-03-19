@@ -170,9 +170,7 @@ class Riposte(PrinterMixin):
 
         Overwrite this method in order to parse custom CLI arguments.
         """
-        self.arguments = self.parser.parse_args()
         if self.arguments.c:
-            self.print_banner = False
             self.input_stream = input_streams.cli_input(self.arguments.c)
         elif self.arguments.file:
             self.print_banner = False
