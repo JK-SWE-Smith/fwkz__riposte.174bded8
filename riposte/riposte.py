@@ -212,7 +212,7 @@ class Riposte(PrinterMixin):
         def wrapper(func: Callable):
             cmd = self._get_command(command)
             cmd.attach_completer(func)
-            return func
+            return cmd
 
         return wrapper
 
