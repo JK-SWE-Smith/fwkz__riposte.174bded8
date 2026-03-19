@@ -74,19 +74,20 @@ class Command:
         hence `args` is matching `_func` signature, (`args <= parameters`)
 
         """
-        processed = []
-        for name, value in bound_arguments.arguments.items():
-            if (
-                bound_arguments.signature.parameters[name].kind
-                is inspect.Parameter.VAR_POSITIONAL
-            ):
-                arguments = self._process_arguments(name, *value)
-            else:
-                arguments = self._process_arguments(name, value)
-
-            processed.extend(arguments)
-
-        return processed
+        for param_name in bound_arguments.arguments:
+            param_value = bound_arguments.arguments[param_name]
+            if param_name in self._guides and param_value is not None:
+                if isinstance(param_value, tuple):
+                    processed = self._process_arguments(param_name, *param_value)
+                    bound_arguments.arguments[param_name] = tuple(processed)
+                else:
+                    processed = self._process_arguments(param_name, param_value)
+                    if len(processed) == 1:
+                        bound_arguments.arguments[param_name] = processed[0]
+                    else:
+                        bound_arguments.arguments[param_name] = tuple(processed)
+    
+        return list(bound_arguments)
 
     def _bind_arguments(self, *args) -> inspect.BoundArguments:
         """Check whether given `args` match `_func` signature."""
