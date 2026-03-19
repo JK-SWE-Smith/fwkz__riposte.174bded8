@@ -11,7 +11,7 @@ class StopRiposteException(Exception):
     pass
 
 
-class CommandError(RiposteException):
+class CommandError(BaseException):
     pass
 
 
