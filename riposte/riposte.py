@@ -138,12 +138,11 @@ class Riposte(PrinterMixin):
         return [" ".join(command) for command in commands if command]
 
     @staticmethod
-    def _parse_line(line: str) -> List[str]:
+    @staticmethod
+    def _parse_line(line: str) ->List[str]:
         """Split input line into command's name and its arguments."""
-        try:
-            return shlex.split(line)
-        except ValueError as err:
-            raise RiposteException(err)
+        """TODO: Implement this function"""
+        return shlex.split(line, posix=False)
 
     def _get_command(self, command_name: str) -> Command:
         """Resolve command name into registered `Command` object."""
@@ -189,22 +188,15 @@ class Riposte(PrinterMixin):
         """
         return self._prompt
 
-    def command(
-        self,
-        name: str,
-        description: str = "",
-        guides: Dict[str, Iterable[Callable]] = None,
-    ) -> Callable:
+    def command(self, name: str, description: str='', guides: Dict[str,
+        Iterable[Callable]]=None) -> Callable:
         """Decorator for bounding command with handling function."""
-
-        def wrapper(func: Callable):
-            if name not in self._commands:
-                self._commands[name] = Command(name, func, description, guides)
-            else:
-                raise RiposteException(f"'{name}' command already exists.")
+        def decorator(func: Callable) -> Callable:
+            cmd = Command(name, description, guides)
+            self._commands[name] = cmd
+            cmd.attach_handler(func)
             return func
-
-        return wrapper
+        return decorator
 
     def complete(self, command: str) -> Callable:
         """Decorator for bounding complete function with `Command`."""
