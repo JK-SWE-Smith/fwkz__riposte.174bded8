@@ -8,7 +8,7 @@ def literal(value: str) -> Any:
     try:
         return ast.literal_eval(value)
     except Exception:
-        raise GuideError(value, literal)
+        pass
 
 
 def encode(value: str) -> Any:
