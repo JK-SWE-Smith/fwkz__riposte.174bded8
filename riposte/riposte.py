@@ -222,13 +222,14 @@ class Riposte(PrinterMixin):
         Get provided input, parse it, pick appropriate handling
         function and execute it.
         """
-        user_input = next(self.input_stream)()
-        if not user_input:
-            return
-
-        for line in self._split_inline_commands(user_input):
-            command_name, *args = self._parse_line(line)
-            self._get_command(command_name).execute(*args)
+        line = next(self.input_stream)
+    
+        commands = self._split_inline_commands(line)
+    
+        for cmd_line in commands:
+            cmd, *args = self._parse_line(cmd_line)
+            command = self._get_command(cmd)
+            command(args)
 
     def run(self) -> None:
         self._printer_thread.start()
