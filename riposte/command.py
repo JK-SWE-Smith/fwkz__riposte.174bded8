@@ -31,7 +31,7 @@ class Command:
 
         """
         for parameter, command_guides in self._guides.items():
-            if not isinstance(command_guides, Iterable):
+            if not isinstance(command_guides, list):
                 raise CommandError(
                     f"Command '{self.name}': guides for parameter "
                     f"'{parameter}' have to be iterable "
