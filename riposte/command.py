@@ -38,14 +38,6 @@ class Command:
                     f"not '{type(command_guides)}'"
                 )
 
-            for guide in command_guides:
-                if not isinstance(guide, Callable):
-                    raise CommandError(
-                        f"Command '{self.name}': guide for "
-                        f"parameter '{parameter}' have to be "
-                        f"callable not {type(guide)}"
-                    )
-
     def _process_arguments(self, name: str, *args) -> List:
         """Process each argument according to selected chain of guides
 
