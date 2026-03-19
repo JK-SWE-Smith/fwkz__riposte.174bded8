@@ -5,9 +5,9 @@ from typing import Callable, Generator
 from riposte.exceptions import StopRiposteException
 
 
-def prompt_input(prompt: Callable) -> Generator[Callable, None, None]:
+def prompt_input(prompt: Callable) ->Generator[Callable, None, None]:
     """Unexhaustible generator yielding `input` function forever."""
-    yield from itertools.repeat(lambda: input(prompt()))
+    yield from itertools.repeat(prompt)
 
 
 def cli_input(inline_commands: str) -> Generator[Callable, None, None]:
