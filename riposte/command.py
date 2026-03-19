@@ -47,6 +47,13 @@ class Command:
                     )
 
     def _process_arguments(self, name: str, *args) -> List:
+        processed = []
+
+        return processed
+        for arg in args:
+            for guide in self._guides.get(name, []):
+                arg = guide(arg)
+            processed.append(arg)
         """Process each argument according to selected chain of guides
 
         Process each argument according to selected chain of guides. Each
@@ -56,13 +63,6 @@ class Command:
             guide_3(guide_2(guide_1("scoo")))
 
         """
-        processed = []
-        for arg in args:
-            for guide in self._guides.get(name, []):
-                arg = guide(arg)
-            processed.append(arg)
-
-        return processed
 
     def _apply_guides(self, bound_arguments: inspect.BoundArguments) -> List:
         """Apply guide functions.
