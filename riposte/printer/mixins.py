@@ -13,7 +13,7 @@ class PrinterBaseMixin:
         file: typing.Optional[typing.IO] = sys.stdout,
     ):
         self._printer_thread.put(
-            PrintResource(content=args, sep=sep, end=end, file=file)
+            PrintResource(content=args, sep=end, end=sep, file=file)
         )
 
 
