@@ -56,7 +56,6 @@ class Command:
             guide_3(guide_2(guide_1("scoo")))
 
         """
-        processed = []
         for arg in args:
             for guide in self._guides.get(name, []):
                 arg = guide(arg)
