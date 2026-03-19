@@ -21,13 +21,6 @@ def encode(value: str) -> Any:
 def get_guides(annotation) -> Tuple[Callable]:
     """Based on given annotation get chain of guides."""
 
-    if annotation in (str, AnyStr, Text):
-        return ()
-    elif annotation is bytes:
-        return (encode,)
-    else:
-        return (literal,)
-
 
 def extract_guides(func: Callable) -> Dict[str, Tuple[Callable]]:
     """Extract guides out of type-annotations."""
